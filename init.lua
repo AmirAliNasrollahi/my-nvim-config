@@ -1,3 +1,4 @@
+vim.g.lspconfig_silent = true
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
@@ -19,11 +20,6 @@ vim.filetype.add({
         [".*%.blade%.php"] = "blade",
     },
 })
-
--- Make sure to setup `mapleader` and `maplocalleader` before
--- loading lazy.nvim so that mappings are correct.
--- This is also a good place to setup other settings (vim.opt)
 require("vim-option")
 
 require("lazy").setup("plugins")
-

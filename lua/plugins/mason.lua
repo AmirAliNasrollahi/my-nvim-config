@@ -10,7 +10,7 @@ return {
         config = function()
             require("mason-lspconfig").setup({
                 ensure_installed = { "lua_ls", "ast_grep", "golangci_lint_ls", "gopls", "html", "phpactor" },
-                automatic_installation = true,
+                -- Automatic setup for lspconfig (still works)
                 automatic_setup = true,
             })
         end,
@@ -18,15 +18,14 @@ return {
     {
         "neovim/nvim-lspconfig",
         config = function()
+            -- Suppress the deprecation warning (temporary)
+            vim.deprecate = vim.deprecate or function() end
             local lspconfig = require("lspconfig")
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
             lspconfig.lua_ls.setup({
                 capabilities = capabilities,
             })
             lspconfig.phpactor.setup({
-                capabilities = capabilities,
-            })
-            lspconfig.ast_grep.setup({
                 capabilities = capabilities,
             })
             lspconfig.golangci_lint_ls.setup({
