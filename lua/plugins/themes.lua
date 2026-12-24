@@ -1,36 +1,48 @@
-return {
-    -- Your old themes are commented out
-    -- {
-    --     "catppuccin/nvim",
-    --     name = "catppuccin",
-    --     priority = 1000,
-    --     config = function()
-    --         vim.cmd.colorscheme("catppuccin")
-    --     end,
-    -- },
-    -- {
-    --     "AlexvZyl/nordic.nvim",
-    --     lazy = false,
-    --     priority = 1000,
-    --     config = function()
-    --        require("nordic").load()
-    --     end,
-    -- },
-    -- {
-    --     "Tsuzat/NeoSolarized.nvim",
-    --     lazy = false,
-    --     priority = 1000,
-    --     config = function()
-    --       vim.cmd [[ colorscheme NeoSolarized ]]
-    --     end,
-    -- },
+local themes = { "aci", "nord", "gruvbox" }
+local directory = vim.fn.stdpath("config") .. "/../waybar/themes"
 
-    -- Correct configuration for gruvbox.nvim
+local function desktop_theme()
+    local name = vim.uv.fs_readlink(directory .. "/current")
+    return vim.tbl_contains(themes, name) and name or "gruvbox"
+end
+
+local function setup_themes()
+    vim.opt.termguicolors = true
+    local current = desktop_theme()
+    vim.cmd.colorscheme(current)
+
+    vim.api.nvim_create_user_command("Theme", function()
+        vim.ui.select(themes, { prompt = "Choose a theme" }, function(name)
+            if name then
+                vim.cmd.colorscheme(name)
+            end
+        end)
+    end, {})
+
+    -- Waybar replaces its current symlink atomically, so watch the parent.
+    if vim.uv.fs_stat(directory) then
+        local watcher = assert(vim.uv.new_fs_event())
+        watcher:start(directory, {}, vim.schedule_wrap(function(err, file)
+            if not err and file == "current" then
+                local selected = desktop_theme()
+                if selected ~= current then
+                    current = selected
+                    vim.cmd.colorscheme(selected)
+                end
+            end
+        end))
+        vim.api.nvim_create_autocmd("VimLeavePre", {
+            callback = function() watcher:close() end,
+        })
+    end
+end
+
+return {
     {
         "ellisonleao/gruvbox.nvim",
         priority = 1000,
+        dependencies = { "AlexvZyl/nordic.nvim" },
         config = function()
-            -- Optional: Configure gruvbox before setting the colorscheme
             require("gruvbox").setup({
                 terminal_colors = true, -- add neovim terminal colors
                 undercurl = true,
@@ -54,9 +66,7 @@ return {
                 dim_inactive = false,
                 transparent_mode = false,
             })
-            
-            -- THIS IS THE KEY LINE YOU WERE MISSING
-            vim.cmd.colorscheme("gruvbox")
+            setup_themes()
         end,
     },
 }
