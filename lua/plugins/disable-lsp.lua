@@ -1,5 +1,4 @@
 return {
-    -- غیرفعال کردن vue_ls و ts_ls به صورت اجباری
     {
         "neovim/nvim-lspconfig",
         optional = true,
@@ -11,13 +10,11 @@ return {
             },
         },
     },
-    -- جلوگیری از نصب خودکار vue_ls
     {
         "williamboman/mason-lspconfig.nvim",
         optional = true,
         opts = {
             ensure_installed = function(ensure)
-                -- حذف vue_ls از لیست نصب خودکار
                 if ensure then
                     for i, server in ipairs(ensure) do
                         if server == "vue_ls" or server == "vue-language-server" then
